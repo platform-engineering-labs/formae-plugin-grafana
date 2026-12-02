@@ -234,7 +234,13 @@ func grafanaVersion(ctx context.Context, client *goapi.GrafanaHTTPAPI) (string, 
 // than a second client's. A Viewer-scoped credential can read the route, and
 // any credential able to write a contact point outranks Viewer.
 func fetchNotifierMetadata(ctx context.Context, client *goapi.GrafanaHTTPAPI) ([]notifiers.Notifier, error) {
-	result, err := client.Transport.Submit(&runtime.ClientOperation{
+	// The request context is passed to the transport rather than carried on
+	// the operation, which the runtime has deprecated.
+	transport, ok := client.Transport.(runtime.ContextualTransport)
+	if !ok {
+		return nil, fmt.Errorf("grafana client transport %T does not accept a request context", client.Transport)
+	}
+	result, err := transport.SubmitContext(ctx, &runtime.ClientOperation{
 		ID:                 "getAlertNotifiers",
 		Method:             http.MethodGet,
 		PathPattern:        "/alert-notifiers",
@@ -244,8 +250,7 @@ func fetchNotifierMetadata(ctx context.Context, client *goapi.GrafanaHTTPAPI) ([
 		Params: runtime.ClientRequestWriterFunc(func(runtime.ClientRequest, strfmt.Registry) error {
 			return nil
 		}),
-		Reader:  runtime.ClientResponseReaderFunc(readNotifierMetadata),
-		Context: ctx,
+		Reader: runtime.ClientResponseReaderFunc(readNotifierMetadata),
 	})
 	if err != nil {
 		return nil, err
