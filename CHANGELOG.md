@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Install with `sudo formae plugin install grafana` on the host that runs the
 formae agent.
 
-## [Unreleased]
+## [0.1.7]
 
 ### Breaking
 
@@ -104,6 +104,8 @@ formae agent.
   rather than silently falling back to unproxied dialing.
 
 ### Changed
+
+- Requires formae 0.89.0 or later.
 
 - The target `Config` fields `username` and `password` are replaced by the
   `auth` block: write `auth = new grafana.BasicAuth { username = …; password = … }`.
